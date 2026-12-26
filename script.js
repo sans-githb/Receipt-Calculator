@@ -1,7 +1,6 @@
 (() => {
   "use strict";
 
-  /* ---------- Constants ---------- */
   const OPS = new Set(["+", "-", "*", "/"]);
   const OP_SYMBOL = { "+": "+", "-": "−", "*": "×", "/": "÷" };
   const MAX_DIGITS = 12;
@@ -16,7 +15,6 @@
 
   const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ---------- Elements ---------- */
   const root = document.documentElement;
   const screenEl = document.getElementById("screen");
   const ledgerEl = document.getElementById("ledger");
@@ -34,10 +32,9 @@
     Array.from(keysEl.querySelectorAll("button.key"), (button) => [button.dataset.key, button])
   );
 
-  /* ---------- State ---------- */
   const state = {
     expr: "",
-    phase: "input", // input | equation | result
+    phase: "input", 
     resultRaw: null,
   };
 
@@ -46,9 +43,6 @@
   let shakeTimer = null;
   let tapeEpoch = 0;
 
-  /* ---------- Safe math (no eval) ---------- */
-  // Scans a raw expression into numbers and operators. A leading minus is
-  // allowed only on the first number, which covers results like "-9 + 2".
   function scanTokens(raw) {
     const tokens = [];
     let i = 0;
@@ -116,7 +110,6 @@
     return String(Number(number.toPrecision(12)));
   }
 
-  // Evaluates * and / first, then + and -. Returns null for anything unsafe.
   function evaluateRaw(raw) {
     const cleaned = trimTrailingOps(raw);
     const tokens = tokenize(cleaned);
@@ -170,7 +163,6 @@
     return raw.match(/[0-9.]+$/)?.[0] ?? "";
   }
 
-  /* ---------- Screen rendering ---------- */
   function tokensFragment(raw, animate = false) {
     const fragment = document.createDocumentFragment();
     const tokens = scanTokens(raw) || [];
@@ -283,13 +275,12 @@
     digitsEl.replaceChildren(digitsFragment(formatted));
     screenEl.classList.remove("rolled");
 
-    // Force the strips back to 0 before each roll.
     void digitsEl.offsetWidth;
 
     const strips = Array.from(digitsEl.querySelectorAll(".digit-strip"));
     const count = strips.length;
 
-    // Rightmost digit moves first; digits to the left follow one by one.
+
     strips.forEach((strip, index) => {
       strip.style.transitionDelay = `${(count - 1 - index) * DIGIT_DELAY_MS}ms`;
     });
@@ -319,7 +310,7 @@
     renderResult(state.resultRaw);
   }
 
-  /* ---------- Receipt tape ---------- */
+
   function cancelTapeAnimations() {
     tape.getAnimations({ subtree: true }).forEach((animation) => animation.cancel());
   }
@@ -346,7 +337,6 @@
     row.append(left, right);
     tape.append(row);
 
-    // Keep the newest lines so the paper never runs off the screen.
     const limit = window.innerHeight < 680 ? 4 : 6;
     while (tape.children.length > limit) {
       tape.firstElementChild.remove();
@@ -356,7 +346,6 @@
 
     if (REDUCED) return;
 
-    // New line fades in, then the paper feeds up smoothly.
     row.animate(
       [
         { opacity: 0, transform: "translateY(6px)" },
@@ -387,7 +376,6 @@
     }, 440);
   }
 
-  /* ---------- Input actions ---------- */
   function clearAll() {
     if (printTimer !== null) {
       clearTimeout(printTimer);
@@ -400,7 +388,6 @@
   }
 
   function pressDigit(digit) {
-    // A digit typed while the answer is rolling starts a fresh sum.
     if (state.phase === "equation") finishEquation();
 
     if (state.phase === "result") {
@@ -442,7 +429,6 @@
   }
 
   function pressOperator(op) {
-    // An operator after an answer continues the sum with that answer.
     if (state.phase === "equation") finishEquation();
 
     if (state.phase === "result") {
@@ -521,7 +507,6 @@
 
     const result = evaluateRaw(state.expr);
     if (!result) {
-      // Nothing to solve, or a division by zero.
       shakeScreen();
       return;
     }
@@ -541,7 +526,6 @@
     }, RESULT_DELAY_MS);
   }
 
-  /* ---------- Tape clear ---------- */
   function clearTape() {
     if (!tape.children.length) return;
 
@@ -572,7 +556,6 @@
     };
   }
 
-  /* ---------- Theme ---------- */
   function setTheme(theme, persist) {
     const isDark = theme === "dark";
     const next = isDark ? "dark" : "light";
@@ -590,7 +573,7 @@
       try {
         localStorage.setItem("calc-theme", next);
       } catch (_) {
-        // Storage can be blocked in private windows; the theme still changes.
+
       }
     }
   }
@@ -603,7 +586,6 @@
   }
   setTheme(savedTheme, false);
 
-  /* ---------- Controls ---------- */
   function flashKey(keyName) {
     const button = keyButtons.get(keyName);
     if (!button) return;
@@ -626,7 +608,6 @@
     else if (value !== undefined) pressDigit(value);
     else if (op !== undefined) pressOperator(op);
 
-    // Keep Space from re-triggering a mouse-clicked key. Tab focus is kept.
     if (event.detail > 0) button.blur();
   });
 
@@ -642,7 +623,7 @@
     if (!document.startViewTransition || still) {
       setTheme(next, true);
     } else {
-      // Crossfade the whole page at once, so no part changes before the rest.
+
       root.classList.add("theme-switching");
       document
         .startViewTransition(() => setTheme(next, true))
