@@ -1,7 +1,7 @@
 :root {
     color-scheme: light;
 
-    --calc-w: clamp(244px, min(28vw, 36vh), 340px);
+    --calc-w: clamp(300px, min(28vw, 36vh), 340px);
     --result-size: clamp(46px, calc(var(--calc-w) * 0.17), 58px);
     --expr-size: clamp(25px, calc(var(--calc-w) * 0.1), 34px);
     --key-size: clamp(19px, calc(var(--calc-w) * 0.076), 26px);
